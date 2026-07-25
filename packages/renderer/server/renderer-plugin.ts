@@ -4,6 +4,7 @@ import {ffmpegSettings} from '@revideo/ffmpeg';
 import * as fs from 'fs';
 import * as path from 'path';
 import type {Plugin} from 'vite';
+import {normalizePath} from 'vite';
 
 const RendererPath = path.resolve(__dirname, '../renderer.html');
 const Content = fs.readFileSync(RendererPath, 'utf-8');
@@ -59,7 +60,7 @@ export function rendererPlugin(
         return `\
             import {render} from '@revideo/renderer/lib/client/render';
             import {Vector2} from '@revideo/core';
-            import project from '${projectFile}';
+            import project from '${normalizePath(projectFile ?? '')}';
 
             // Read video variables
             project.variables = ${variables ? `JSON.parse(\`${JSON.stringify(variables, escapeSpecialChars)}\`)` : 'project.variables'};
