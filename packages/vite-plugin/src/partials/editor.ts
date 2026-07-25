@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import type {Plugin} from 'vite';
+import {normalizePath} from 'vite';
 import type {Projects} from '../utils';
 import {getVersions} from '../versions';
 
@@ -12,9 +13,10 @@ interface EditorPluginConfig {
 export function editorPlugin({editor, projects}: EditorPluginConfig): Plugin {
   const editorPath = path.dirname(require.resolve(editor));
   const editorFile = fs.readFileSync(path.resolve(editorPath, 'editor.html'));
+  const toFsUrl = (filePath: string) => normalizePath(path.resolve(filePath));
   const htmlParts = editorFile
     .toString()
-    .replace('{{style}}', `/@fs/${path.resolve(editorPath, 'style.css')}`)
+    .replace('{{style}}', `/@fs/${toFsUrl(path.join(editorPath, 'style.css'))}`)
     .split('{{source}}');
   const createHtml = (src: string) => htmlParts[0] + src + htmlParts[1];
 
@@ -40,7 +42,7 @@ export function editorPlugin({editor, projects}: EditorPluginConfig): Plugin {
     /* language=typescript */
     return `\
 import {editor} from '${editor}';
-import project from '/@fs/${path.resolve(projectUrl)}';
+import project from '/@fs/${toFsUrl(projectUrl)}';
 const specifiers = [
   ...new Set((project.scenes ?? []).flatMap(scene => scene.plugins ?? [])),
 ];
